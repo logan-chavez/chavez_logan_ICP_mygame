@@ -19,7 +19,6 @@ def collide_with_walls(sprite, group, dir):
         # checking if we collided with hitrects
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
-            print("colliding with a wall")
             # this line checks to see if we're to the left of the wall
             if hits[0].rect.centerx > sprite.hit_rect.centerx:
                 # reposition the player (sprite) to the left side of the wall
@@ -49,12 +48,13 @@ def collide_with_mobs(sprite, group, dir):
     if dir == 'x':
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
-            print("I am colliding with mobs")
             sprite.kill()
+          
+           
+
     if dir == 'y':
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
-            print("I am colliding with mobs")
             sprite.kill()
 
 # adds a new class
@@ -107,29 +107,18 @@ class Player(Sprite):
         if keys[pg.K_DOWN] or keys[pg.K_s]:
                     self.vel.y = -PLAYER_SPEED
         if keys[pg.K_SPACE]:
-            self.teleport()
+            self.fire()
+
+        
+
+            
             
         
                 # check to see if player si moving diagonal
         # makes you move diagonal the same speed
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
-    # adding a jump mechanic to the game
-    # def jump(self):
-    #         # jump only if standing on a platform
-    #         self.rect.y = 0
-    #         hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-    #         self.rect.y -= 2
-    #         if hits and not self.jumping: #checks to see if player is on the ground and not already jumping
-    #             self.game.jump_sound.play()
-    #             self.jumping = True
-    #             self.vel.y = -PLAYER_JUMP
-    # # tells us if we are jumping
-    # def is_jumping(self):
-    #     if self.vel.y > 0:
-    #         hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-    #         if hits:
-    #             self.jumping = False
+  
 
     def animate(self):
         # use the time element to get now
@@ -154,23 +143,53 @@ class Player(Sprite):
         self.direction = "none"
         if self.vel.x == PLAYER_SPEED:
             self.direction = "left"
-        elif self.vel.x == -PLAYER_SPEED:
+        if self.vel.x == -PLAYER_SPEED:
             self.direction = "right"
-        elif self.vel.y == PLAYER_SPEED:
+        if self.vel.y == PLAYER_SPEED:
             self.direction = "up"
-        elif self.vel.y == -PLAYER_SPEED:
+        if self.vel.y == -PLAYER_SPEED:
             self.direction = "down"
-        
-    def teleport(self):
-        if PLAYER_SPEED > 0:
-            self.pos.x += 10
+
 
     def fire(self):
-        self.current_direction()
-        speed_x = 10
-        speed_y = 10
+        # self.current_direction()
+        if self.vel.x == PLAYER_SPEED and self.vel.y == PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, -10, -10)
+            self.game.pew_snd.play()
+        elif self.vel.x == -PLAYER_SPEED and self.vel.y == PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, 10, -10)
+            self.game.pew_snd.play()
+        elif self.vel.x == PLAYER_SPEED and self.vel.y == -PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, -10, 10)
+            self.game.pew_snd.play()
+        elif self.vel.x == -PLAYER_SPEED and self.vel.y == -PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, 10, 10)
+            self.game.pew_snd.play()
+        elif self.vel.x == PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, -10, 0)
+            self.game.pew_snd.play()
 
-        Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
+        elif self.vel.x == -PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, 10, 0)
+            self.game.pew_snd.play()
+
+        elif self.vel.y == PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, 0, -10)
+            self.game.pew_snd.play()
+
+        elif self.vel.y == -PLAYER_SPEED:
+            Bullet(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, 0, 10)
+            self.game.pew_snd.play()
+
+
+    def dash(self):
+        self.vel.x *= 2
+        print("dashed")
+
+
+            
+
+
     
 
 
@@ -180,24 +199,23 @@ class Player(Sprite):
         self.acc = vec(0,0)
         # self.is_jumping()
         self.get_keys()
+        keys = pg.key.get_pressed()
         self.current_direction()
-        # if self.vel.x == PLAYER_SPEED:
-        #     self.direction = "left"
-        # elif self.vel.x == -PLAYER_SPEED:
-        #     self.direction = "right"
-        # elif self.vel.y == PLAYER_SPEED:
-        #     self.direction = "up"
-        # elif self.vel.y == -PLAYER_SPEED:
-        #     self.direction = "down"
-        print(self.direction)
+        if self.coins == 10:
+                self.level += 1
+                self.coins = 0
+
+
         hits = pg.sprite.spritecollide(self, self.game.all_coins, True,)               
         # updates game when picks up a coin
         if hits:
             # for i in range(10):
-                # Particle(self.game, hits[0].rect.x, hits[0].rect.y)
+            #     Particle(self.game, hits[0].rect.x, hits[0].rect.y)
             self.coins += 1
             self.game.pickup_snd.play()
             self.game.score += 1
+
+        
         self.animate()
         self.acc.x += self.vel.x * self.cofric
         self.acc.y += self.vel.y * self.cofric
@@ -210,13 +228,19 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
-        # collide_with_mobs(self, self.game.all_mobs, 'x')
-        # collide_with_mobs(self, self.game.all_mobs, 'y')
+        collide_with_mobs(self, self.game.all_mobs, 'x') 
+        collide_with_mobs(self, self.game.all_mobs, 'y')
+        g_hits = pg.sprite.spritecollide(self, self.game.all_greenups, True)
+        if g_hits:
+            self.vel.x *= 2
+            
+
+
         
         #     self.jumping = False
         # self.rect.center = self.hit_rect.center
         
-
+# adding a new class to create a projectile
 class Bullet(Sprite):   
     def __init__(self, game, x, y, w, h, sx, sy):
         self.groups = game.all_sprites, game.all_bullets
@@ -226,19 +250,30 @@ class Bullet(Sprite):
         self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         self.radius = TILESIZE/4
-        pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
+        pg.draw.circle(self.image, RED, self.rect.center, self.radius)
         self.rect.x = x
         self.rect.y = y
+        self.hit_rect = PLAYER_HIT_RECT
         self.vel_x = sx
         self.vel_y = sy
         self.fired = False
-        def update(self):
-            self.rect.x += self.vel_x
-            self.rect.y += self.vel_y
-            if self.rect.y < 0 or self.rect.y > HEIGHT:
-                self.kill()
-            if self.rect.x < 0 or self.rect.x > WIDTH:
-                self.kill()
+        # if the bullet leaves the map it gets killed
+    def update(self):
+        self.rect.x += self.vel_x
+        self.rect.y += self.vel_y
+        if self.rect.y < 0 or self.rect.y > HEIGHT:
+            self.kill()
+        if self.rect.x < 0 or self.rect.x > WIDTH:
+            self.kill()
+        if pg.sprite.spritecollide(self, self.game.all_mobs, True,):
+            self.game.dead_snd.play()
+
+
+        
+            
+
+
+
 
     
 
@@ -258,6 +293,8 @@ class Wall(Sprite):
         self.y = y*TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
+    def update(self):
+        pg.sprite.spritecollide(self, self.game.all_bullets, True,)
         # print("wall initialized")
         # print(self.rect.x)
         # print(self.rect.y)
@@ -284,7 +321,8 @@ class Wall(Sprite):
 #         print(self.rect.x)
 #         print(self.rect.y)
 #         print(str(len(self.game.all_particles)))
-#     def update(self):
+
+ 
 #         # adds a kill countdown for particles
 
 #         self.rect.x += self.speed*randint(-5,5)
@@ -309,16 +347,20 @@ class Coin(Sprite):
         self.y = y*TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
+class Greenup(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_greenups
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        pg.draw.circle(self.image, (GREEN), (16, 16), 16)
+        self.rect = self.image.get_rect()
+        self.image.set_colorkey(BLACK)
+        self.x = x*TILESIZE
+        self.y = y*TILESIZE
+        self.rect.x = self.x
+        self.rect.y = self.y
 
-
-
-    
-
-    def update(self):
-        pass
-        # wallhits = pg.sprite.spritecollide(self, self.game.all_walls, True)
-        # if wallhits:
-        #     wallhits[0].kill()
 
 class Mob(Sprite):
     def __init__(self, game, x, y):
