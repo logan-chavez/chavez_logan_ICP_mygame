@@ -49,6 +49,7 @@ def collide_with_mobs(sprite, group, dir):
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
             sprite.kill()
+            
           
            
 
@@ -79,6 +80,7 @@ class Player(Sprite):
         self.last_update = 0
         self.current_frame = 0
         self.coins = 0
+        self.dead = 0
         self.cofric = -0.1
         # self.jumping = False
         # self.vx, self.vy = 0,0
@@ -214,6 +216,11 @@ class Player(Sprite):
             self.coins += 1
             self.game.pickup_snd.play()
             self.game.score += 1
+            # code stolen from Aaron D'sa
+            Coin(self.game, randint(2, 30), randint(2, 22))
+            
+
+            
 
         
         self.animate()
@@ -228,8 +235,11 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
-        collide_with_mobs(self, self.game.all_mobs, 'x') 
-        collide_with_mobs(self, self.game.all_mobs, 'y')
+        collide_with_mobs(self, self.game.all_mobs, 'y') 
+        collide_with_mobs(self, self.game.all_mobs, 'x')
+            # self.dead = 1
+            # print("dead")
+        
         g_hits = pg.sprite.spritecollide(self, self.game.all_greenups, True)
         if g_hits:
             self.vel.x *= 2
@@ -347,6 +357,11 @@ class Coin(Sprite):
         self.y = y*TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
+        self.hit_rect = PLAYER_HIT_RECT
+        # print(x, y)
+       
+         
+
 class Greenup(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_greenups
@@ -386,9 +401,9 @@ class Mob(Sprite):
         self.last_update = 0
         self.current_frame = 0
         self.hit_rect = MOB_HIT_RECT
-        print("mob initialized")
-        print(self.rect.x)
-        print(self.rect.y)
+        # print("mob initialized")
+        # print(self.rect.x)
+        # print(self.rect.y)
         self.last_update = 0
         self.current_frame = 0
 

@@ -19,13 +19,14 @@ velocity, aim in FPS,
 
 Output: things are drawn, sounds: jump, power up, walking, haptics
 
-GOALS: to collect objects
+GOALS: to collect coins, finish levels, finish quickly
 
-RULES: have to stay within the map
+RULES: have to stay within the map, if you hit mob you die
 
-FEEDBACK: sound effect when you collect objects
+FEEDBACK: sound effect when you collect objects, sound effect when you shoot a projectile
 
-FREEDOM: can move around (as long as your in the map)
+
+FREEDOM: can move around (as long as your in the map), can shoot anywhere
 '''
 
 
@@ -37,7 +38,7 @@ class Game:
         pg.mixer.init()
         # creates a screen
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        print("game initialized...")
+        # print("game initialized...")
         pg.display.set_caption(TITLE)
         # sets it so that we are running the game
         self.running = True
@@ -47,8 +48,9 @@ class Game:
         # adds a high score
         self.high_score = 0
         self.score = 0
-        self.level = 'level0.txt'
-        
+        self.level = 0
+        pg.time.get_ticks()
+        pg.mixer.music.set_volume(0)
        
         
         
@@ -66,6 +68,7 @@ class Game:
         self.pew_snd = pg.mixer.Sound(path.join(self.snd_dir, 'laserpew.ogg'))
         self.dead_snd = pg.mixer.Sound(path.join(self.snd_dir, 'fall.wav'))
         self.map = Map(path.join(self.game_dir, map))
+        
 
         try:
             with open(self.game_save_file, 'x', encoding="utf-8") as file:
@@ -83,9 +86,10 @@ class Game:
     # def get_keys(self):
     #     self.level = 'level1.txt'
 
-    def update(self):
-        self.all_sprites.update()  
+
+
             
+              
         
 
 
@@ -94,28 +98,35 @@ class Game:
         keys = pg.key.get_pressed()
         # press zero to return to home screen
         if keys[pg.K_0]:
-            self.level = 'level0.txt'
+            self.level = 0
             self.new()
         elif keys[pg.K_1]:
-            self.level = 'level1.txt'
+            self.level = 1
             self.new()
         elif keys[pg.K_2]:
-            self.level = 'level2.txt'
+            self.level = 2
             self.new()
         elif keys[pg.K_3]:
-            self.level = 'level3.txt'
+            self.level = 3
             self.new()
         elif keys[pg.K_4]:
-            self.level = 'level4.txt'
+            self.level = 4
             self.new()
         
     
     def new(self):
-        
-        
-        
-        self.load_data(self.level)
-        
+        self.time = pg.time.get_ticks()
+        if self.level == 0:
+            self.load_data('level0.txt')
+        if self.level == 1:
+            self.load_data('level1.txt')
+        if self.level == 2:
+            self.load_data('level2.txt')
+        if self.level == 3:
+            self.load_data('level3.txt')
+        if self.level == 4:
+            self.load_data('level4.txt')
+               
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_coins = pg.sprite.Group()
@@ -141,20 +152,23 @@ class Game:
             
         pg.mixer.music.load(path.join(self.snd_dir, "one_0.mp3"))
         pg.mixer.music.play(loops=-1)
-        if self.player.coins == 10:
-            self.level += 1
-            self.player.coins = 0
+        
+        
 
 
 
 
- 
+        
+
+
+
    
         
     def run(self):
         
         last_run_time = pg.time.get_ticks()
         interval = 3000
+
         self.playing = True
         while self.playing:
             self.dt = self.clock.tick(FPS) / 1000
@@ -162,6 +176,17 @@ class Game:
             self.update()
             self.draw()
             self.get_keys()
+            if self.player.coins == 3:
+                self.level += 1
+                self.player.coins = 0
+                self.new()
+            self.stopwatch = str((pg.time.get_ticks() - self.time) / 1000)
+            self.draw_text(self.stopwatch, 24, RED, WIDTH/2, HEIGHT/3)
+            pg.display.flip()
+            # if self.player.dead == 1:
+            #     self.level -= 1
+            #     self.player.dead = 0
+            #     self.new()
             
             # begin_time = pg.time.get_ticks()
             # if begin_time - last_run_time >= interval:
@@ -199,7 +224,13 @@ class Game:
     
 
       
-
+    def update(self):
+        self.all_sprites.update()  
+        
+        
+  
+        
+            
     
     # creates an output for the screen color
     def draw(self):
@@ -211,7 +242,7 @@ class Game:
         # self.draw_text("Coins: " + str(floor(self.player.coins) ), 24, WHITE, WIDTH/2, HEIGHT/7)
         self.draw_text("Score: " + str(floor(self.score) ), 24, WHITE, WIDTH/2, HEIGHT/5)
         self.draw_text("High Score: " + str(floor(self.high_score) ), 24, WHITE, WIDTH/2, HEIGHT/6)
-        if self.level == 'level0.txt':
+        if self.level == 0:
             self.draw_text("Welcome to MSDAGTMAD: " , 48, WHITE, WIDTH/2, HEIGHT/3)
             self.draw_text("Use arrow keys to move and number keys to change levels" , 24, RED, WIDTH/2, HEIGHT/2)
         if self.level == 'level1.txt':
