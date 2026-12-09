@@ -49,6 +49,7 @@ class Game:
         self.high_score = 0
         self.score = 0
         self.level = 0
+        self.best_times = {}
         pg.time.get_ticks()
         pg.mixer.music.set_volume(0)
        
@@ -152,7 +153,7 @@ class Game:
             
         pg.mixer.music.load(path.join(self.snd_dir, "one_0.mp3"))
         pg.mixer.music.play(loops=-1)
-        
+       
         
 
 
@@ -176,13 +177,17 @@ class Game:
             self.update()
             self.draw()
             self.get_keys()
-            if self.player.coins == 3:
+            if self.player.coins == 10:
                 self.level += 1
                 self.player.coins = 0
                 self.new()
             self.stopwatch = str((pg.time.get_ticks() - self.time) / 1000)
             self.draw_text(self.stopwatch, 24, RED, WIDTH/2, HEIGHT/3)
             pg.display.flip()
+            
+            
+
+            
             # if self.player.dead == 1:
             #     self.level -= 1
             #     self.player.dead = 0
@@ -243,7 +248,9 @@ class Game:
         self.draw_text("Score: " + str(floor(self.score) ), 24, WHITE, WIDTH/2, HEIGHT/5)
         self.draw_text("High Score: " + str(floor(self.high_score) ), 24, WHITE, WIDTH/2, HEIGHT/6)
         if self.level == 0:
-            self.draw_text("Welcome to MSDAGTMAD: " , 48, WHITE, WIDTH/2, HEIGHT/3)
+            self.draw_text("Welcome to My Super Duper Awesome Game" , 48, WHITE, WIDTH/2, HEIGHT/3)
+            self.draw_text("That Mogs Aaron D'sa: " , 48, WHITE, WIDTH/2, HEIGHT/3+48)
+
             self.draw_text("Use arrow keys to move and number keys to change levels" , 24, RED, WIDTH/2, HEIGHT/2)
         if self.level == 'level1.txt':
             self.draw_text("Level 1: " , 48, RED, WIDTH/2, HEIGHT/10)

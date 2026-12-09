@@ -240,9 +240,9 @@ class Player(Sprite):
             # self.dead = 1
             # print("dead")
         
-        g_hits = pg.sprite.spritecollide(self, self.game.all_greenups, True)
+        g_hits = pg.sprite.spritecollide(self, self.game.all_mobs, True)
         if g_hits:
-            self.vel.x *= 2
+            self.game.playing = False
             
 
 

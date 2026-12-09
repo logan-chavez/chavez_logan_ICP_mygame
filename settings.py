@@ -22,3 +22,5 @@ PLAYER_GRAV = 9.8
 
 # mob settings
 MOB_HIT_RECT = pg.Rect(0,0, TILESIZE-5, TILESIZE-5)
+
+LEVEL_TIME_GOAL = {'level1.txt': 30}
