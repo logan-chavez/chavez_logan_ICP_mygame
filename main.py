@@ -7,7 +7,7 @@ from sprites import *
 from sprites import Player
 from settings import *
 from utils import *
-
+import json
 # Writing out some ideas
 '''
 Data types: boolean, JSON, strings, 
@@ -52,7 +52,12 @@ class Game:
         self.best_times = {}
         pg.time.get_ticks()
         pg.mixer.music.set_volume(0)
-       
+        self.best_times = {}                 
+        self.level_time = Timer          
+        self.timer_level = None              
+        self.scores_file = path.join(path.dirname(__file__), "high_scores.json")
+        self.next_level = 'level1.txt'
+        self.load_scores() 
         
         
         # pg.time.set_timer(pg.USEREVENT, 3000)
@@ -87,6 +92,7 @@ class Game:
     # def get_keys(self):
     #     self.level = 'level1.txt'
 
+        
 
 
             
@@ -154,7 +160,9 @@ class Game:
         pg.mixer.music.load(path.join(self.snd_dir, "one_0.mp3"))
         pg.mixer.music.play(loops=-1)
        
-        
+        if self.next_level != self.timer_level:
+            self.level_time = Timer()
+            self.timer_level = self.next_level
 
 
 
@@ -177,15 +185,33 @@ class Game:
             self.update()
             self.draw()
             self.get_keys()
-            if self.player.coins == 10:
-                self.level += 1
-                self.player.coins = 0
-                self.new()
             self.stopwatch = str((pg.time.get_ticks() - self.time) / 1000)
             self.draw_text(self.stopwatch, 24, RED, WIDTH/2, HEIGHT/3)
             pg.display.flip()
+            if self.player.coins == 3:
+                if self.level == 1:
+                    self.high_score1 = self.stopwatch
+                    
+                                  
+ 
+                self.level += 1
+                self.player.coins = 0
+                self.new()
             
             
+            self.dt = self.clock.tick(FPS)/1000
+            self.events()
+            self.update()
+            self.draw()
+    
+            if self.player.coins >= 10:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level2.txt'
 
             
             # if self.player.dead == 1:
@@ -201,7 +227,18 @@ class Game:
             # pg.time.set_timer(pg.USEREVENT, 3000) 
             
             
-
+    def load_scores(self):
+        try:
+            with open(self.scores_file) as f:
+                data = json.load(f)
+            self.best_times = data.get("times", {})
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+    
+    def save_scores(self):
+        with open(self.scores_file, "w") as f:
+            json.dump({"times": self.best_times}, f)
+    
             
         # lets you close the tab when game ends
     def events(self):
@@ -219,6 +256,7 @@ class Game:
         
     # adds text
     def draw_text(self, text, size, color, x, y):
+        # function that draws text on screen
         font_name = pg.font.match_font('arial')
         font = pg.font.Font(font_name, size)
         text_surface = font.render(text, True, color)
@@ -247,6 +285,7 @@ class Game:
         # self.draw_text("Coins: " + str(floor(self.player.coins) ), 24, WHITE, WIDTH/2, HEIGHT/7)
         self.draw_text("Score: " + str(floor(self.score) ), 24, WHITE, WIDTH/2, HEIGHT/5)
         self.draw_text("High Score: " + str(floor(self.high_score) ), 24, WHITE, WIDTH/2, HEIGHT/6)
+        # draws the name of the level
         if self.level == 0:
             self.draw_text("Welcome to My Super Duper Awesome Game" , 48, WHITE, WIDTH/2, HEIGHT/3)
             self.draw_text("That Mogs Aaron D'sa: " , 48, WHITE, WIDTH/2, HEIGHT/3+48)
