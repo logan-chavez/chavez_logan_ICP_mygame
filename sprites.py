@@ -70,7 +70,6 @@ class Player(Sprite):
         self.load_images()
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
-        self.image.set_colorkey(BLACK)
         # self.image.fill(WHITE)
         self.rect = self.image.get_rect()
         self.hit_rect = PLAYER_HIT_RECT
@@ -132,6 +131,7 @@ class Player(Sprite):
             self.image = self.idle_frames[self.current_frame]
             self.rect = self.image.get_rect()
             self.rect.bottom = bottom
+            self.image.set_colorkey(BLACK)
     # animates the player
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
@@ -203,9 +203,9 @@ class Player(Sprite):
         self.get_keys()
         keys = pg.key.get_pressed()
         self.current_direction()
-        if self.coins == 10:
-                self.level += 1
-                self.coins = 0
+        # if self.coins == 10:
+        #         self.level += 1
+        #         self.coins = 0
 
 
         hits = pg.sprite.spritecollide(self, self.game.all_coins, True,)               
@@ -243,6 +243,7 @@ class Player(Sprite):
         g_hits = pg.sprite.spritecollide(self, self.game.all_mobs, True)
         if g_hits:
             self.game.playing = False
+            self.game.score = 0
             
 
 
@@ -420,6 +421,7 @@ class Mob(Sprite):
             self.image = self.idle_frames[self.current_frame]
             self.rect = self.image.get_rect()
             self.rect.bottom = bottom
+            self.image.set_colorkey(BLACK)
     # loads the image into the mob
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(0,TILESIZE,TILESIZE, TILESIZE),

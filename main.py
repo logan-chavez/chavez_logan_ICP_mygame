@@ -51,7 +51,7 @@ class Game:
         self.level = 0
         self.best_times = {}
         pg.time.get_ticks()
-        pg.mixer.music.set_volume(0)
+        pg.mixer.music.set_volume(10)
         self.best_times = {}                 
         self.level_time = Timer          
         self.timer_level = None              
@@ -119,6 +119,22 @@ class Game:
         elif keys[pg.K_4]:
             self.level = 4
             self.new()
+        elif keys[pg.K_5]:
+            self.level = 5
+            self.new()
+        elif keys[pg.K_6]:
+            self.level = 6
+            self.new()
+        elif keys[pg.K_7]:
+            self.level = 7
+            self.new()
+        elif keys[pg.K_8]:
+            self.level = 8
+            self.new()
+        elif keys[pg.K_9]:
+            self.level = 9
+            self.new()
+      
         
     
     def new(self):
@@ -133,6 +149,18 @@ class Game:
             self.load_data('level3.txt')
         if self.level == 4:
             self.load_data('level4.txt')
+        if self.level == 5:
+            self.load_data('level5.txt')
+        if self.level == 6:
+            self.load_data('level6.txt')
+        if self.level == 7:
+            self.load_data('level7.txt')
+        if self.level == 8:
+            self.load_data('level8.txt')
+        if self.level == 9:
+            self.load_data('level9.txt')
+        
+        
                
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
@@ -188,12 +216,11 @@ class Game:
             self.stopwatch = str((pg.time.get_ticks() - self.time) / 1000)
             self.draw_text(self.stopwatch, 24, RED, WIDTH/2, HEIGHT/3)
             pg.display.flip()
-            if self.player.coins == 3:
-                if self.level == 1:
-                    self.high_score1 = self.stopwatch
+            if self.player.coins == 5:
+                
                     
                                   
- 
+                self.score = 0
                 self.level += 1
                 self.player.coins = 0
                 self.new()
@@ -204,7 +231,7 @@ class Game:
             self.update()
             self.draw()
     
-            if self.player.coins >= 10:
+            if self.player.coins >= 5 and self.level == 1:
                 # record the time for the level that was just finished
                 elapsed = round(self.level_time.get_delta(), 2)
                 # keep the fastest time, or record it on the first clear
@@ -212,7 +239,73 @@ class Game:
                     self.best_times.get(self.next_level, elapsed), elapsed)
                 self.save_scores()
                 self.next_level = 'level2.txt'
+            if self.player.coins >= 5 and self.level == 2:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level3.txt'
+            if self.player.coins >= 5 and self.level == 3:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level4.txt'
+            if self.player.coins >= 5 and self.level == 4:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level5.txt'
+            if self.player.coins >= 5 and self.level == 5:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level6.txt'
+            if self.player.coins >= 5 and self.level == 6:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level7.txt'
+            if self.player.coins >= 5 and self.level == 7:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level8.txt'
+            if self.player.coins >= 5 and self.level == 8:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'level9.txt'
+            if self.player.coins >= 5 and self.level == 9:
+                # record the time for the level that was just finished
+                elapsed = round(self.level_time.get_delta(), 2)
+                # keep the fastest time, or record it on the first clear
+                self.best_times[self.next_level] = min(
+                    self.best_times.get(self.next_level, elapsed), elapsed)
+                self.save_scores()
+                self.next_level = 'end_screen.txt'
+            
 
+    
             
             # if self.player.dead == 1:
             #     self.level -= 1
@@ -281,7 +374,7 @@ class Game:
         self.screen.fill(BGCOLOR)
         self.all_sprites.draw(self.screen)
         # adds the text to screen
-        self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
+        self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/8)
         # self.draw_text("Coins: " + str(floor(self.player.coins) ), 24, WHITE, WIDTH/2, HEIGHT/7)
         self.draw_text("Score: " + str(floor(self.score) ), 24, WHITE, WIDTH/2, HEIGHT/5)
         self.draw_text("High Score: " + str(floor(self.high_score) ), 24, WHITE, WIDTH/2, HEIGHT/6)
@@ -299,6 +392,20 @@ class Game:
             self.draw_text("Level 3: " , 48, RED, WIDTH/2, HEIGHT/10)
         if self.level == 'level4.txt':
             self.draw_text("Level 4: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'level5.txt':
+            self.draw_text("Level 5: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'level6.txt':
+            self.draw_text("Level 6: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'level7.txt':
+            self.draw_text("Level 7: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'level8.txt':
+            self.draw_text("Level 8: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'level9.txt':
+            self.draw_text("Level 9: " , 48, RED, WIDTH/2, HEIGHT/10)
+        if self.level == 'end_screen.txt':
+            self.draw_text("CONGRATULATIONS: ", 48, RED, WIDTH/2, HEIGHT/10)
+        self.draw_text("Best time: " + str(round(self.best_times.get(self.next_level, 0), 2)), 24, WHITE, WIDTH/2, HEIGHT/4)
+            
         pg.display.flip()
 
         
